@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Malabar Horizon — Kerala 3D Open World</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-D-lG-HMe.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D5WQbouy.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Loading Overlay -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-card">
+        <div class="loading-badge">KERALA OPEN WORLD • THREE.JS</div>
+        <h1>MALABAR HORIZON</h1>
+        <p class="loading-sub">Western Ghats • Laterite Trails • Village Market • Arabian Coast</p>
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <div id="loading-status" class="loading-status">Sculpting Western Ghats terrain…</div>
+      </div>
+    </div>
+
+    <!-- Landing Start Overlay (fades away after click) -->
+    <div id="start-overlay" class="start-overlay hidden">
+      <div class="start-card">
+        <div class="loading-badge">GOD'S OWN ROADS</div>
+        <h2>Ready to Ride?</h2>
+        <p class="start-desc">
+          Explore Munnar tea hills, muddy laterite trails, Kerala village markets, and palm-fringed beaches.
+          Hunt wildlife, pitch camp, unlock 5 iconic vehicles, and ride together over Wi-Fi/LAN.
+        </p>
+        <div class="controls-grid">
+          <div><kbd>W A S D</kbd> Drive / Steer</div>
+          <div><kbd>Shift</kbd> Turbo / Sprint</div>
+          <div><kbd>Space</kbd> Handbrake</div>
+          <div><kbd>Mouse</kbd> Orbit / Aim</div>
+          <div><kbd>Tab / 1-4</kbd> Weapon Wheel</div>
+          <div><kbd>F / Click</kbd> Use Tool / Shoot</div>
+          <div><kbd>E</kbd> Interact / Camp</div>
+          <div><kbd>G</kbd> Garage / Shop</div>
+          <div><kbd>H</kbd> Vehicle Horn</div>
+          <div><kbd>T</kbd> Cycle Time</div>
+          <div><kbd>P</kbd> Graphics Preset</div>
+          <div><kbd>M</kbd> World Map</div>
+        </div>
+        <button id="btn-start-game" class="btn-primary">ENTER KERALA</button>
+      </div>
+    </div>
+
+    <!-- Subtle Crosshair (shown when Rifle is equipped) -->
+    <div id="crosshair" class="crosshair hidden">
+      <span class="ch-ring"></span>
+      <span class="ch-dot"></span>
+    </div>
+
+    <!-- Top-Center Graphics Preset Pill -->
+    <button id="graphics-pill" class="graphics-pill" title="Click to open Graphics & Multiplayer settings (P)">
+      GRAPHICS: ULTRA PRESET | 60 FPS
+    </button>
+
+    <!-- Top-Left Notification Banners -->
+    <div id="notifications" class="notifications"></div>
+
+    <!-- Top-Right Economy, Time & Multiplayer Badge -->
+    <div class="hud-top-right">
+      <div class="currency-row">
+        <span id="hud-currency" class="hud-currency">₹5,000</span>
+        <span class="hud-icon coin-icon" title="Currency (₹)">●</span>
+        <span id="hud-food-badge" class="hud-food-badge" title="Food / Hunger">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>
+          </svg>
+          <span id="hud-food-pct">92%</span>
+        </span>
+      </div>
+      <div id="hud-clock" class="hud-clock">
+        <span class="clock-glyph">◷</span>
+        <span id="hud-time-text">17:42 (Dusk)</span>
+      </div>
+      <button id="hud-mp-badge" class="hud-mp-badge" title="Open Multiplayer Room (Wi-Fi / LAN)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+          <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
+        </svg>
+        <span id="hud-mp-text">MULTIPLAYER (Wi-Fi: 1/8 Players connected)</span>
+      </button>
+    </div>
+
+    <!-- Bottom-Left Circular Minimap, Speedometer & Vitals -->
+    <div class="hud-bottom-left">
+      <div class="radar-and-speed">
+        <div class="radar-column">
+          <div class="minimap-wrap" id="minimap-wrap" title="Click or press M to toggle waypoint">
+            <canvas id="minimap-canvas" width="180" height="180"></canvas>
+            <div class="minimap-ring"></div>
+            <div class="minimap-north" id="minimap-north">N</div>
+          </div>
+          <div class="vitals-bars">
+            <div class="vital-row">
+              <span class="vital-icon heart">♥</span>
+              <div class="vital-track"><div id="bar-health" class="vital-fill health" style="width: 100%"></div></div>
+            </div>
+            <div class="vital-row">
+              <span class="vital-icon shield">⬟</span>
+              <div class="vital-track"><div id="bar-armor" class="vital-fill armor" style="width: 75%"></div></div>
+            </div>
+            <div class="vital-row">
+              <span class="vital-icon bolt">⚡</span>
+              <div class="vital-track"><div id="bar-stamina" class="vital-fill stamina" style="width: 88%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="speedometer-wrap">
+          <canvas id="speedo-canvas" width="118" height="118"></canvas>
+          <div class="speedo-center">
+            <div id="speed-value" class="speed-value">0</div>
+            <div class="speed-unit">km/h</div>
+            <div id="vehicle-label" class="vehicle-label">150CC BIKE</div>
+          </div>
+        </div>
+      </div>
+      <div id="biome-chip" class="biome-chip">WESTERN GHATS • MUNNAR TRAIL</div>
+    </div>
+
+    <!-- Bottom-Right Radial Equipment Wheel & Contextual Prompts -->
+    <div class="hud-bottom-right">
+      <div id="context-prompt" class="context-prompt hidden"></div>
+      <div class="wheel-row">
+        <div id="tool-label-pill" class="tool-label-pill">
+          <div id="tool-name" class="tool-name">Hunting Rifle</div>
+          <div id="tool-sub" class="tool-sub">F / Click to Fire</div>
+        </div>
+        <div id="equip-wheel" class="equip-wheel" title="Press Tab or 1-4 to switch equipment">
+          <svg viewBox="0 0 120 120" class="wheel-svg">
+            <circle cx="60" cy="60" r="56" fill="rgba(16, 20, 18, 0.72)" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
+            <path id="wedge-0" class="wheel-wedge active" d="M60 60 L60 6 A54 54 0 0 1 114 60 Z" />
+            <path id="wedge-1" class="wheel-wedge" d="M60 60 L114 60 A54 54 0 0 1 60 114 Z" />
+            <path id="wedge-2" class="wheel-wedge" d="M60 60 L60 114 A54 54 0 0 1 6 60 Z" />
+            <path id="wedge-3" class="wheel-wedge" d="M60 60 L6 60 A54 54 0 0 1 60 6 Z" />
+            <circle cx="60" cy="60" r="20" fill="rgba(15, 20, 18, 0.9)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />
+          </svg>
+          <!-- Clickable icons -->
+          <button class="wheel-icon w0" data-slot="0" title="1: Hunting Rifle">⌖</button>
+          <button class="wheel-icon w1" data-slot="1" title="2: Portable Tent / Camp">▲</button>
+          <button class="wheel-icon w2" data-slot="2" title="3: Food / Eat">♨</button>
+          <button class="wheel-icon w3" data-slot="3" title="4: Cargo / Sell Info">▣</button>
+          <div class="wheel-center-glyph">⊕</div>
+        </div>
+      </div>
+      <button id="shop-banner" class="shop-banner">
+        <span class="shop-icon">🛒</span>
+        <span id="shop-banner-text">SHOP (G): ₹8,000 to unlock Auto-Rickshaw / ₹20,000 Jeep</span>
+      </button>
+    </div>
+
+    <!-- Modal Container (Garage / Market / Camp / Settings / Multiplayer / Map) -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="modal-panel" class="modal-panel"></div>
+    </div>
+
+    <!-- Mobile Touch Controls (shown on coarse pointers) -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-pad-left">
+        <button class="touch-btn" data-key="KeyA">◀</button>
+        <button class="touch-btn" data-key="KeyD">▶</button>
+      </div>
+      <div class="touch-pad-right">
+        <button class="touch-btn accent" data-action="interact">E</button>
+        <button class="touch-btn warn" data-action="fire">⌖</button>
+        <button class="touch-btn" data-key="KeyS">▼</button>
+        <button class="touch-btn go" data-key="KeyW">▲</button>
+      </div>
+    </div>
+
+  </body>
+</html>
